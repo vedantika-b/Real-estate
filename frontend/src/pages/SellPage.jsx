@@ -67,6 +67,7 @@ export default function SellPage() {
   const [draftId, setDraftId] = useState('');
   const [pendingImages, setPendingImages] = useState([]);
   const [savedImages, setSavedImages] = useState([]);
+  const [previewValues, setPreviewValues] = useState(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [fileError, setFileError] = useState('');
@@ -83,7 +84,8 @@ export default function SellPage() {
     watch,
     formState: { errors },
   } = useForm({ defaultValues: { category: 'Residential', furnishing: 'Unfurnished', amenities: [] } });
-  const values = watch();
+  const watchedValues = watch();
+  const values = step === steps.length - 1 && previewValues ? previewValues : watchedValues;
   const isRent = values.listingType === 'rent';
   const propertyTypes = values.category === 'Commercial'
     ? ['Office', 'Shop', 'Warehouse', 'Co-working space']
@@ -148,6 +150,13 @@ export default function SellPage() {
     if (step === 4 && savedImages.length + pendingImages.length === 0) {
       setFileError('Add at least one property image before continuing.');
       return;
+    }
+    if (step === steps.length - 2) {
+      const currentValues = getValues();
+      setPreviewValues({
+        ...currentValues,
+        amenities: [...(currentValues.amenities || [])],
+      });
     }
     setStep(current => Math.min(current + 1, steps.length - 1));
   }
@@ -405,8 +414,26 @@ export default function SellPage() {
               <p className="text-sm leading-6 text-muted">Review your listing. Use Edit to go back to any step before submitting.</p>
               <div className="rounded-2xl bg-surface p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[9px] font-bold uppercase tracking-widest text-navy">{isRent ? 'FOR RENT' : 'FOR SALE'} · {values.category}</p><h3 className="mt-2 font-display text-xl font-extrabold">{values.title || 'Untitled draft'}</h3><p className="mt-1 flex items-center gap-1 text-xs text-muted"><MapPin size={13} />{[values.locality, values.city].filter(Boolean).join(', ') || 'Location not set'}</p></div><p className="font-display text-xl font-extrabold text-navy">{values.price ? formatPrice(Number(values.price), isRent ? 'Rent' : 'Buy') : 'Price on request'}</p></div>
-                <div className="mt-5 grid grid-cols-2 gap-3 text-xs sm:grid-cols-3"><p><span className="text-muted">Type: </span>{values.type || 'Not set'}</p><p><span className="text-muted">Area: </span>{values.area ? `${values.area} sq. ft.` : 'Not set'}</p><p><span className="text-muted">BHK: </span>{values.bhk || 'N/A'}</p><p><span className="text-muted">Bathrooms: </span>{values.bathrooms || 'Not set'}</p><p><span className="text-muted">Furnishing: </span>{values.furnishing || 'Not set'}</p><p><span className="text-muted">Contact: </span>{values.contactName || 'Not set'}</p></div>
+                <div className="mt-5 grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
+                  <p><span className="text-muted">Type: </span>{values.type || 'Not set'}</p>
+                  <p><span className="text-muted">Address: </span>{values.address || 'Not provided'}</p>
+                  <p><span className="text-muted">Carpet area: </span>{values.area ? `${values.area} sq. ft.` : 'Not set'}</p>
+                  <p><span className="text-muted">Built-up area: </span>{values.builtUpArea ? `${values.builtUpArea} sq. ft.` : 'Not provided'}</p>
+                  <p><span className="text-muted">BHK: </span>{values.bhk || 'N/A'}</p>
+                  <p><span className="text-muted">Bathrooms: </span>{values.bathrooms || 'Not provided'}</p>
+                  <p><span className="text-muted">Balconies: </span>{values.balconies || 'Not provided'}</p>
+                  <p><span className="text-muted">Floor: </span>{values.floor || 'Not provided'}</p>
+                  <p><span className="text-muted">Total floors: </span>{values.totalFloors || 'Not provided'}</p>
+                  <p><span className="text-muted">Furnishing: </span>{values.furnishing || 'Not set'}</p>
+                  <p><span className="text-muted">Facing: </span>{values.facing || 'Not provided'}</p>
+                  <p><span className="text-muted">Possession: </span>{values.possession || 'Not provided'}</p>
+                  {isRent && <p><span className="text-muted">Security deposit: </span>{values.securityDeposit ? formatPrice(Number(values.securityDeposit)) : 'Not provided'}</p>}
+                  <p><span className="text-muted">Contact: </span>{values.contactName || 'Not set'}{values.contactRole ? ` · ${values.contactRole}` : ''}</p>
+                  <p><span className="text-muted">Phone: </span>{values.contactPhone || 'Not provided'}</p>
+                  {values.contactEmail && <p><span className="text-muted">Email: </span>{values.contactEmail}</p>}
+                </div>
                 <p className="mt-4 whitespace-pre-line text-xs leading-5 text-muted">{values.description || 'Description not added yet.'}</p>
+                {values.amenities?.length > 0 && <p className="mt-3 text-xs"><span className="font-bold text-navy">Amenities: </span>{values.amenities.join(', ')}</p>}
                 <div className="mt-4 flex flex-wrap gap-2">{allImages.map(image => <img key={image.id} src={image.preview || image.url} alt="" className="h-16 w-20 rounded-lg object-cover" />)}</div>
               </div>
               <div className="flex flex-wrap gap-2">{steps.slice(0, 6).map((label, index) => <Button key={label} type="button" variant="secondary" size="xs" onClick={() => setStep(index)}>Edit {label}</Button>)}</div>
