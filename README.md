@@ -27,6 +27,8 @@ EstateHub is a responsive Indian property marketplace built with React, Vite, Ta
 
 3. In **Supabase → Authentication → URL Configuration**, set the local site URL to `http://localhost:5173` and add `/login` and `/reset-password` redirect URLs. Add the equivalent production origin before deployment. Enable email confirmation if verified email is required for new accounts.
 
+   The Vercel SPA rewrite is included at both the repository root and [`frontend/vercel.json`](./frontend/vercel.json), so direct visits to app routes (including password-reset links) reach the app entry point. If Vercel uses the repository root, set its output directory to `frontend/dist`; if the project root is `frontend`, use `dist`.
+
 4. In the Supabase SQL Editor, run these scripts in order:
 
    1. [`supabase/migrations/20261219000000_initial_schema.sql`](./supabase/migrations/20261219000000_initial_schema.sql)
