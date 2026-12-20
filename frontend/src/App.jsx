@@ -1,9 +1,10 @@
-import { lazy, Suspense } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import RequireAuth from './components/RequireAuth.jsx';
 import { Container, Loader } from './components/ui/index.js';
+import { useAuth } from './context/AuthContext.jsx';
 
 const HomePage = lazy(() => import('./pages/HomePage.jsx'));
 const TourPage = lazy(() => import('./pages/TourPage.jsx'));
@@ -24,7 +25,16 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
 
 export default function App() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { isPasswordRecovery } = useAuth();
   const isAdminRoute = pathname.startsWith('/admin');
+
+  useEffect(() => {
+    if (isPasswordRecovery && pathname !== '/reset-password') {
+      navigate('/reset-password', { replace: true });
+    }
+  }, [isPasswordRecovery, navigate, pathname]);
+
   return (
     <div className="min-h-screen bg-surface text-charcoal">
       {!isAdminRoute && <Navbar />}

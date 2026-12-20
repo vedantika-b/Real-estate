@@ -17,6 +17,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState(getLocalFavorites);
 
   const refreshProfile = useCallback(async () => {
@@ -85,7 +86,9 @@ export function AuthProvider({ children }) {
       }
     });
 
-    const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setIsPasswordRecovery(true);
+      if (event === 'USER_UPDATED' || event === 'SIGNED_OUT') setIsPasswordRecovery(false);
       const currentUser = session?.user || null;
       setUser(currentUser);
       if (!currentUser) {
@@ -148,11 +151,12 @@ export function AuthProvider({ children }) {
     user,
     profile,
     role: profile?.role || null,
+    isPasswordRecovery,
     loading,
     refreshProfile,
     favoriteIds,
     toggleFavorite,
-  }), [user, profile, loading, refreshProfile, favoriteIds, toggleFavorite]);
+  }), [user, profile, isPasswordRecovery, loading, refreshProfile, favoriteIds, toggleFavorite]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

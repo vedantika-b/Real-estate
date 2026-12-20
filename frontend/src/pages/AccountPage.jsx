@@ -19,12 +19,15 @@ export default function AccountPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const navigate = useNavigate();
-  const { user, role } = useAuth();
+  const { user, role, isPasswordRecovery } = useAuth();
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm({ defaultValues: { role: 'buyer' } });
 
   useEffect(() => {
-    if (user) navigate(getSafeRedirect(search.get('redirect')) || getDashboardPath(role), { replace: true });
-  }, [user, role, navigate, search]);
+    if (user) {
+      const destination = isPasswordRecovery ? '/reset-password' : getSafeRedirect(search.get('redirect')) || getDashboardPath(role);
+      navigate(destination, { replace: true });
+    }
+  }, [user, role, isPasswordRecovery, navigate, search]);
 
   async function submit(values) {
     setError('');
